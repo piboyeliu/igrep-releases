@@ -14,7 +14,7 @@ Custom options:
 
 ```bash
 # Install a specific version
-curl -fsSL https://github.com/piboyeliu/igrep-releases/releases/latest/download/install.sh | IGREP_VERSION=v0.2.0 sh
+curl -fsSL https://github.com/piboyeliu/igrep-releases/releases/latest/download/install.sh | IGREP_VERSION=vX.Y.Z sh
 
 # Custom install directory (default: ~/.local/bin)
 curl -fsSL https://github.com/piboyeliu/igrep-releases/releases/latest/download/install.sh | IGREP_BIN_DIR="$HOME/.local/bin" sh
@@ -34,7 +34,7 @@ igrep setup claude-code              # connect Claude Code (also: codex, cursor,
 ```bash
 igrep upgrade                        # download latest release, verify SHA-256, swap binary, refresh agent hosts
 igrep upgrade --check                # check for updates without modifying anything
-igrep upgrade --version 0.2.0        # pin a specific version
+igrep upgrade --version X.Y.Z        # install a specific version
 ```
 
 ## Uninstall

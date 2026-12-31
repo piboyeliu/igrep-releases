@@ -1,0 +1,43 @@
+# Installs a published release the way a user does, on every platform it has a binary for.
+name: Verify release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Published release to install (e.g. v0.3.0)"
+        required: true
+        type: string
+
+permissions: {}
+
+env:
+  TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  install:
+    name: Install (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash # with pipefail: `curl | sh` alone succeeds when the download fails
+    steps:
+      - name: Install this version
+        run: |
+          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/install.sh" | IGREP_VERSION="$TAG" sh
+          test "$("$HOME/.local/bin/igrep" --version)" = "igrep ${TAG#v}"
+      # A pre-release is not what the command in the README installs.
+      - name: Install with the command in the README
+        if: github.event_name == 'release' && !github.event.release.prerelease
+        run: |
+          rm "$HOME/.local/bin/igrep"
+          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/install.sh" | sh
+          test "$("$HOME/.local/bin/igrep" --version)" = "igrep ${TAG#v}"
+          "$HOME/.local/bin/igrep" upgrade --check
